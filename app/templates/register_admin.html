@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="container mt-4">
+    <h2>Registrar Administrador</h2>
+    <form method="POST">
+      {{ form.hidden_tag() }}
+
+      <div class="mb-3">
+        {{ form.nombre.label(class="form-label") }}
+        {{ form.nombre(class="form-control") }}
+      </div>
+
+      <div class="mb-3">
+        {{ form.puesto.label(class="form-label") }}
+        {{ form.puesto(class="form-control") }}
+      </div>
+
+      <div class="mb-3">
+        {{ form.agencia.label(class="form-label") }}
+        {{ form.agencia(class="form-control") }}
+      </div>
+
+      <div class="mb-3">
+        {{ form.telefono.label(class="form-label") }}
+        {{ form.telefono(class="form-control") }}
+      </div>
+
+      <div class="mb-3">
+        {{ form.email.label(class="form-label") }}
+        {{ form.email(class="form-control") }}
+      </div>
+
+      <div class="mb-3">
+        {{ form.password.label(class="form-label") }}
+        {{ form.password(class="form-control") }}
+      </div>
+
+      <div class="form-check mb-3">
+        {{ form.confirmar_admin(class="form-check-input") }}
+        {{ form.confirmar_admin.label(class="form-check-label") }}
+      </div>
+
+      <button type="submit" class="btn btn-primary">{{ form.submit.label.text }}</button>
+    </form>
+  </div>
+{% endblock %}

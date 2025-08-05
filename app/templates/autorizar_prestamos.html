@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h2>Solicitudes de préstamo pendientes</h2>
+
+  {% if prestamo_form_pairs %}
+    {% for prestamo, form in prestamo_form_pairs %}
+      <div class="card mb-3">
+        <div class="card-body">
+          <p><strong>{{ prestamo.usuario.nombre }}</strong> solicitó <em>{{ prestamo.libro.titulo }}</em> el {{ prestamo.fecha_prestamo.strftime('%Y-%m-%d') }}</p>
+          <form method="POST">
+            {{ form.hidden_tag() }}
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>No hay solicitudes pendientes.</p>
+  {% endif %}
+
+  <a href="{{ url_for('main.index') }}" class="btn btn-secondary">Volver al menú</a>
+{% endblock %}

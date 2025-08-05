@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>Hola, {{ session['usuario_nombre'] }}</h2>
+
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+      {{ form.libro_id.label }}
+      {{ form.libro_id(class="form-select") }}
+    </div>
+    {{ form.submit_solicitar(class="btn btn-primary") }}
+  </form>
+  <hr>
+
+  <h3>Historial de préstamos</h3>
+  {% if prestamos %}
+    <table border="1" cellpadding="5">
+      <tr>
+        <th>Título</th>
+        <th>Fecha de Préstamo</th>
+        <th>Fecha Devolución Prevista</th>
+        <th>Estado</th>
+      </tr>
+      {% for p in prestamos %}
+        <tr>
+          <td>{{ p.libro.titulo }}</td>
+          <td>{{ p.fecha_prestamo.strftime('%Y-%m-%d') }}</td>
+          <td>{{ p.fecha_devolucion_prevista.strftime('%Y-%m-%d') }}</td>
+          <td>{{ p.estado }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>No has realizado préstamos aún.</p>
+  {% endif %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul>
+        {% for category, message in messages %}
+          <li class="text-{{ category }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+{% endblock %}

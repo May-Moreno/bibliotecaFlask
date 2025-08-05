@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-3">
+      <h4 class="text-center">Menú</h4>
+      <nav class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+        <a class="nav-link active" id="v-users-tab" data-bs-toggle="pill" href="#v-users" role="tab">Ver usuarios</a>
+        <a class="nav-link" id="v-add-user-tab" data-bs-toggle="pill" href="#v-add-user" role="tab">Agregar usuario</a>
+        <a class="nav-link" id="v-books-tab" data-bs-toggle="pill" href="#v-books" role="tab">Ver libros</a>
+        <a class="nav-link" id="v-add-book-tab" data-bs-toggle="pill" href="#v-add-book" role="tab">Agregar libro</a>
+        <a class="nav-link" id="v-loans-tab" data-bs-toggle="pill" href="#v-loans" role="tab">Ver préstamos</a>
+        <a class="nav-link" id="v-new-loan-tab" data-bs-toggle="pill" href="#v-new-loan" role="tab">Registrar préstamo</a>
+        <a class="nav-link" id="v-return-tab" data-bs-toggle="pill" href="#v-add-return" role="tab">Registrar devolución</a>
+        <a class="nav-link" id="v-returns-tab" data-bs-toggle="pill" href="#v-returns" role="tab">Ver devoluciones</a>
+        <a class="nav-link" id="v-authorize-tab" data-bs-toggle="pill" href="#v-authorize" role="tab">Autorizar préstamos</a>
+      </nav>
+    </div>
+
+    <!-- Contenido derecho -->
+    <div class="col-9">
+      <div class="tab-content" id="v-pills-tabContent">
+
+        <!-- Ver Usuarios -->
+        <div class="tab-pane fade show active" id="v-users" role="tabpanel">
+          <h3>Usuarios</h3>
+          <form method="get" class="mb-2">
+            <input name="q_usuario" value="{{ qs }}" placeholder="Buscar usuarios" class="form-control w-50 d-inline">
+            <button class="btn btn-secondary">Buscar</button>
+          </form>
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead><tr><th>ID</th><th>Nombre</th><th>Puesto</th><th>Agencia</th><th>Email</th><th>Telefono</th></tr></thead>
+              <tbody>
+                {% for u in usuarios.items %}
+                  <tr><td>{{ u.id }}</td><td>{{ u.nombre }}</td><td>{{ u.puesto }}</td><td>{{ u.agencia }}</td><td>{{ u.email }}</td><td>{{ u.telefono }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <nav><ul class="pagination">
+            {% if usuarios.has_prev %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('main.index', u_page=usuarios.prev_num, q_usuario=qs) }}">Anterior</a></li>
+            {% endif %}
+            {% if usuarios.has_next %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('main.index', u_page=usuarios.next_num, q_usuario=qs) }}">Siguiente</a></li>
+            {% endif %}
+          </ul></nav>
+        </div>
+
+        <!-- Agregar Usuario -->
+        <div class="tab-pane fade" id="v-add-user" role="tabpanel">
+          <h3>Agregar usuario</h3>
+          <form method="post">
+            {{ uform.hidden_tag() }}
+            <input type="hidden" name="form_name" value="usuario">
+            {% for field in [uform.nombre, uform.puesto, uform.agencia, uform.telefono, uform.email, uform.password] %}
+              <div class="mb-3">{{ field.label(class='form-label') }}{{ field(class='form-control') }}</div>
+            {% endfor %}
+            {{ uform.submit_usuario(class='btn btn-primary') }}
+          </form>
+        </div>
+
+        <!-- Ver Libros -->
+        <div class="tab-pane fade" id="v-books" role="tabpanel">
+          <h3>Libros</h3>
+          <form method="get" class="mb-2">
+            <input name="q_libro" value="{{ qs2 }}" placeholder="Buscar libros" class="form-control w-50 d-inline">
+            <button class="btn btn-secondary">Buscar</button>
+          </form>
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Imagen</th><th>Título</th><th>Autor</th><th>Año de publicación</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for l in libros.items %}
+                  <tr>
+                    <td>{{ l.id }}</td>
+                    <td>
+                      {% if l.imagen %}
+                        <img src="{{ l.imagen }}" class="img-fluid" width="80">
+                      {% else %}
+                        <img src="{{ url_for('static', filename='img/default.jpg') }}" class="img-fluid" width="80">
+                      {% endif %}
+                    </td>
+                    <td>{{ l.titulo }}</td><td>{{ l.autor }}</td><td>{{ l.año_publicacion }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <nav><ul class="pagination">
+            {% if libros.has_prev %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('main.index', l_page=libros.prev_num, q_libro=qs2) }}">Anterior</a></li>
+            {% endif %}
+            {% if libros.has_next %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('main.index', l_page=libros.next_num, q_libro=qs2) }}">Siguiente</a></li>
+            {% endif %}
+          </ul></nav>
+        </div>
+
+        <!-- Agregar Libro -->
+        <div class="tab-pane fade" id="v-add-book" role="tabpanel">
+          <h3>Agregar libro</h3>
+          <form method="post">
+            {{ lform.hidden_tag() }}
+            <input type="hidden" name="form_name" value="libro">
+            {% for field in [lform.titulo, lform.imagen, lform.autor, lform.año_publicacion, lform.cantidad] %}
+              <div class="mb-3">{{ field.label(class='form-label') }}{{ field(class='form-control') }}</div>
+            {% endfor %}
+            {{ lform.submit_libro(class='btn btn-primary') }}
+          </form>
+        </div>
+
+        <!-- Ver Préstamos -->
+        <div class="tab-pane fade" id="v-loans" role="tabpanel">
+          <h3>Préstamos</h3>
+          <form method="get" class="mb-2">
+            <input name="q_prestamo" value="{{ qs3 }}" placeholder="Buscar préstamos" class="form-control w-50 d-inline">
+            <button class="btn btn-secondary">Buscar</button>
+          </form>
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead><tr><th>ID</th><th>Usuario</th><th>Libro</th><th>Fecha préstamo</th><th>Fecha devolución</th><th>Estado</th></tr></thead>
+              <tbody>
+                {% for p in prestamos.items %}
+                  <tr>
+                    <td>{{ p.id }}</td>
+                    <td>{{ p.usuario.nombre }}</td>
+                    <td>{{ p.libro.titulo }}</td>
+                    <td>{{ p.fecha_prestamo }}</td>
+                    <td>{{ p.fecha_devolucion_prevista }}</td>
+                    <td>{{ p.estado }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <nav><ul class="pagination">
+            {% if prestamos.has_prev %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('main.index', p_page=prestamos.prev_num, q_prestamo=qs3) }}">Anterior</a></li>
+            {% endif %}
+            {% if prestamos.has_next %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('main.index', p_page=prestamos.next_num, q_prestamo=qs3) }}">Siguiente</a></li>
+            {% endif %}
+          </ul></nav>
+        </div>
+
+        <!-- Registrar Préstamo -->
+        <div class="tab-pane fade" id="v-new-loan" role="tabpanel">
+          <h3>Registrar préstamo</h3>
+          <form method="post">
+            {{ pform.hidden_tag() }}
+            <input type="hidden" name="form_name" value="prestamo">
+            <div class="mb-3">{{ pform.nombre_usuario.label(class='form-label') }}{{ pform.nombre_usuario(class='form-control') }}</div>
+            <div class="mb-3">{{ pform.titulo_libro.label(class='form-label') }}{{ pform.titulo_libro(class='form-control') }}</div>
+            <div class="mb-3">{{ pform.fecha_devolucion_prevista.label(class='form-label') }}{{ pform.fecha_devolucion_prevista(class='form-control') }}</div>
+            {{ pform.submit_prestamo(class='btn btn-primary') }}
+          </form>
+        </div>
+
+        <!-- Autorizar préstamos -->
+        <div class="tab-pane fade" id="v-authorize" role="tabpanel">
+          <h3>Autorizar préstamos</h3>
+          {% for prestamo, form in prestamo_form_pairs %}
+            {% if prestamo.estado == 'pendiente' %}
+              <form method="POST" action="{{ url_for('main.index') }}">
+                {{ form.hidden_tag() }}
+                <input type="hidden" name="form_name" value="autorizar">
+                {{ form.prestamo_id(value=prestamo.id) }}
+                <p><strong>{{ prestamo.usuario.nombre }}</strong> solicita <em>{{ prestamo.libro.titulo }}</em></p>
+                <button type="submit" name="accion" value="aceptar" class="btn btn-success btn-sm">Aceptar</button>
+                <button type="submit" name="accion" value="rechazar" class="btn btn-danger btn-sm">Rechazar</button>
+              </form>
+              <hr>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <!-- Registrar devolución -->
+        <div class="tab-pane fade" id="v-add-return" role="tabpanel">
+          <h3>Registrar devolución</h3>
+          <form method="post">
+            {{ dform.hidden_tag() }}
+            <input type="hidden" name="form_name" value="devolucion">
+            <div class="mb-3">
+              {{ dform.nombre_usuario.label(class='form-label') }}
+              {{ dform.nombre_usuario(class='form-control') }}
+              {% for err in dform.nombre_usuario.errors %}
+                <div class="invalid-feedback d-block">{{ err }}</div>
+              {% endfor %}
+            </div>
+            <div class="mb-3">
+              {{ dform.titulo_libro.label(class='form-label') }}
+              {{ dform.titulo_libro(class='form-control') }}
+              {% for err in dform.titulo_libro.errors %}
+                <div class="invalid-feedback d-block">{{ err }}</div>
+              {% endfor %}
+            </div>
+            <div class="mb-3">
+              {{ dform.observaciones.label(class='form-label') }}
+              {{ dform.observaciones(class='form-control') }}
+              {% for err in dform.observaciones.errors %}
+                <div class="invalid-feedback d-block">{{ err }}</div>
+              {% endfor %}
+            </div>
+            {{ dform.submit_devolucion(class='btn btn-primary') }}
+          </form>
+        </div>
+
+        <!-- Ver Devoluciones -->
+        <div class="tab-pane fade" id="v-returns" role="tabpanel">
+          <h3>Devoluciones</h3>
+          <form method="get" class="mb-2">
+            <input name="q_devolucion" value="{{ qs4 }}" placeholder="Buscar devoluciones" class="form-control w-50 d-inline">
+            <button class="btn btn-secondary">Buscar</button>
+          </form>
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Usuario</th>
+                  <th>Libro</th>
+                  <th>Fecha devolución</th>
+                  <th>Observaciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for d in devoluciones.items %}
+                  <tr>
+                    <td>{{ d.id }}</td>
+                    <td>{{ d.usuario.nombre }}</td>
+                    <td>{{ d.libro.titulo }}</td>
+                    <td>{{ d.fecha_devolucion_real }}</td>
+                    <td>{{ d.observaciones }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <nav><ul class="pagination">
+            {% if devoluciones.has_prev %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('main.index', d_page=devoluciones.prev_num, q_devolucion=qs4) }}">Anterior</a></li>
+            {% endif %}
+            {% if devoluciones.has_next %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('main.index', d_page=devoluciones.next_num, q_devolucion=qs4) }}">Siguiente</a></li>
+            {% endif %}
+          </ul></nav>
+        </div>
+
+
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

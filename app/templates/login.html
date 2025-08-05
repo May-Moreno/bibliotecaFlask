@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="vh-100 d-flex align-items-center justify-content-center">
+  <div class="card shadow p-4" style="max-width: 400px; width: 100%;">
+    <h3 class="text-center mb-4">Iniciar Sesión</h3>
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+      
+      <div class="mb-3 form-outline">
+        {{ form.email.label(class="form-label") }}
+        {{ form.email(class="form-control form-control-lg", placeholder="Correo electrónico") }}
+      </div>
+      <div class="mb-3 form-outline">
+        {{ form.password.label(class="form-label") }}
+        {{ form.password(placeholder="Contraseña", class="form-control form-control-lg") }}
+      </div>
+      <div class="form-check mb-3">
+        {{ form.remember_me(class="form-check-input") }}
+        {{ form.remember_me.label(class="form-check-label") }}
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg w-100">Entrar</button>
+      
+      <p class="text-center mt-3">
+        <a href="{{ url_for('main.register') }}">¿No tienes cuenta? Regístrate</a>
+      </p>
+      
+      {% if form.errors %}
+        <div class="alert alert-danger mt-3">
+          <ul class="mb-0">
+          {% for field, errors in form.errors.items() %}
+            {% for error in errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} mt-2">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+    </form>
+  </div>
+</section>
+{% endblock %}
+
